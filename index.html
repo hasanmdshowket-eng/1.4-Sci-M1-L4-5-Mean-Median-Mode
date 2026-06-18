@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEOSCIENCE Bilingual Math Sandbox: Mean, Median, Mode</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, 'Chonburi', 'Sarabun', Georgia, serif;
+            background-color: #fcfbf7;
+            color: #2b2b2a;
+        }
+        .academic-header {
+            border-bottom: 3px double #1b4d3e;
+        }
+        .thai-translation {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.95rem;
+            color: #4b5563;
+        }
+        .thai-title {
+            font-family: 'Chonburi', 'Sarabun', sans-serif;
+        }
+        .academic-border {
+            border: 1px solid #c2bfae;
+        }
+        .paper-card {
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e1ded2;
+        }
+        .highlight-emerald {
+            background-color: #e6f2ee;
+            border-color: #1b4d3e;
+        }
+        .highlight-amber {
+            background-color: #fffbeb;
+            border-color: #d97706;
+        }
+        .highlight-indigo {
+            background-color: #eef2ff;
+            border-color: #4f46e5;
+        }
+        /* Card flip and highlight styles */
+        .data-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .crossed-out {
+            opacity: 0.35;
+            text-decoration: line-through;
+            transform: scale(0.9) translateY(4px);
+            background-color: #f3f4f6 !important;
+            border-color: #9ca3af !important;
+        }
+        /* Custom styled alert message */
+        .custom-toast {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <!-- Bilingual Custom Notification -->
+    <div id="toast" class="custom-toast bg-emerald-900 text-white px-6 py-4 rounded-lg shadow-2xl border border-emerald-700">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-bell text-xl text-amber-400"></i>
+            <div>
+                <p id="toast-en" class="font-bold text-sm"></p>
+                <p id="toast-th" class="thai-translation text-xs text-stone-200"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Main Bilingual Header -->
+        <header class="text-center mb-8 pb-6 academic-header">
+            <div class="flex justify-center items-center gap-3 mb-2">
+                <span class="bg-emerald-900 text-amber-100 text-xs uppercase px-3 py-1 font-bold rounded-full tracking-wider">
+                    Grade 7 Bilingual Program • หลักสูตรสองภาษา ม.1
+                </span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold text-gray-900 tracking-tight">
+                Statistical Trio: Mean, Median, and Mode
+            </h1>
+            <h2 class="text-xl md:text-2xl font-semibold text-emerald-800 mt-1 thai-title italic">
+                สามทหารเสือทางสถิติ: ค่าเฉลี่ย, ค่ามัธยฐาน และฐานนิยม
+            </h2>
+            <p class="text-base text-gray-600 mt-3 max-w-3xl mx-auto">
+                Welcome, young scientists! Use this sandbox to discover how central tendencies help us analyze any set of physical lab data or daily observations.
+                <span class="block text-sm text-gray-500 thai-translation mt-1">ยินดีต้อนรับนักเรียนทุกคน! มาร่วมเรียนรู้ว่าค่ากลางเหล่านี้ช่วยให้เราวิเคราะห์ข้อมูลการทดลองได้อย่างไร ผ่านแอปจำลองแสนสนุกนี้</span>
+            </p>
+        </header>
+
+        <!-- Dynamic Scenario Selector & Input Control Panel -->
+        <section class="paper-card p-6 rounded-lg border border-gray-200 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Preset Scenarios Column -->
+                <div class="lg:col-span-1 border-r border-gray-100 pr-0 lg:pr-6">
+                    <h3 class="font-bold text-lg text-emerald-900 flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-folder-open text-amber-600"></i>
+                        <span>1. Choose Scenario / เลือกโจทย์ตัวอย่าง</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <button onclick="loadScenario('boba')" class="w-full text-left p-3 rounded-md border border-gray-200 hover:border-emerald-700 bg-stone-50 hover:bg-emerald-50/40 transition-all flex justify-between items-center group">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-sm">A. Boba Milk Tea Prices (Outlier)</h4>
+                                <p class="thai-translation text-xs text-gray-500">ราคาชานมไข่มุกในกรุงเทพฯ (มีค่าสุดโต่ง)</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-gray-400 group-hover:text-emerald-700"></i>
+                        </button>
+                        <button onclick="loadScenario('temps')" class="w-full text-left p-3 rounded-md border border-gray-200 hover:border-emerald-700 bg-stone-50 hover:bg-emerald-50/40 transition-all flex justify-between items-center group">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-sm">B. Bangkok Midday Temp (°C)</h4>
+                                <p class="thai-translation text-xs text-gray-500">อุณหภูมิเฉลี่ยกลางวันในกรุงเทพฯ</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-gray-400 group-hover:text-emerald-700"></i>
+                        </button>
+                        <button onclick="loadScenario('scores')" class="w-full text-left p-3 rounded-md border border-gray-200 hover:border-emerald-700 bg-stone-50 hover:bg-emerald-50/40 transition-all flex justify-between items-center group">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-sm">C. Science Pop Quiz Scores (out of 10)</h4>
+                                <p class="thai-translation text-xs text-gray-500">คะแนนสอบเก็บคะแนนวิทยาศาสตร์</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-gray-400 group-hover:text-emerald-700"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Data Sandbox Column -->
+                <div class="lg:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-lg text-emerald-900 flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-sliders text-amber-600"></i>
+                            <span>2. Or Create Your Own Data / หรือลองพิมพ์ข้อมูลของคุณเอง</span>
+                        </h3>
+                        <p class="text-sm text-gray-600 mb-2">
+                            Enter numbers separated by commas (supports up to 12 measurements):
+                            <span class="block text-xs text-gray-400 thai-translation">พิมพ์ตัวเลขที่ต้องการโดยใช้เครื่องหมายจุลภาค ( , ) คั่นระหว่างข้อมูลแต่ละตัว (แนะนำไม่เกิน 12 ตัว)</span>
+                        </p>
+                        
+                        <div class="flex gap-2">
+                            <input type="text" id="custom-data-input" value="40, 45, 45, 50, 50, 60, 120" class="flex-1 p-3 border rounded-md font-mono text-center text-lg bg-stone-50 tracking-wider border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-800">
+                            <button onclick="handleCustomSubmit()" class="px-6 bg-emerald-900 text-white rounded-md hover:bg-emerald-850 font-bold transition-all text-sm flex items-center gap-1">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                                <span>Simulate / จำลองผล</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Current active dataset cards visualizer -->
+                    <div class="mt-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs uppercase font-bold text-stone-500 tracking-wider">Current Working Dataset (Unsorted) / ชุดข้อมูลดิบขณะนี้ (ยังไม่เรียงลำดับ)</span>
+                            <div class="flex gap-2">
+                                <button onclick="sortDatasetVisual()" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 underline flex items-center gap-1">
+                                    <i class="fa-solid fa-arrow-down-1-9"></i> Sort Data / เรียงลำดับข้อมูล
+                                </button>
+                                <button onclick="resetDatasetState()" class="text-xs font-bold text-red-700 hover:text-red-900 underline flex items-center gap-1">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset Simulation / เริ่มใหม่
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Horizontal scrolling or flex wrapping cards -->
+                        <div id="dataset-cards-container" class="flex flex-wrap gap-2 p-4 bg-stone-50 border rounded-lg justify-center min-h-[90px] items-center">
+                            <!-- Cards inserted here dynamically by Javascript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN INTERACTIVE TRIO COMPASS -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- COLUMN 1: THE MEAN (ค่าเฉลี่ย) -->
+            <article class="paper-card p-6 rounded-lg border-t-4 border-emerald-900 flex flex-col justify-between">
+                <div>
+                    <!-- Section Title -->
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="p-2 bg-emerald-100 rounded-lg text-emerald-900 text-xl font-bold">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900 leading-tight">1. Arithmetic Mean</h2>
+                            <h3 class="text-sm font-semibold text-emerald-800 thai-title italic">ค่าเฉลี่ยเลขคณิต</h3>
+                        </div>
+                    </div>
+
+                    <!-- Theory Block -->
+                    <div class="p-3 bg-stone-50 rounded border mb-4 text-xs">
+                        <p class="font-bold text-gray-800 mb-1">
+                            <i class="fa-solid fa-book-bookmark text-emerald-800 mr-1"></i> Definition (นิยาม):
+                        </p>
+                        <p class="text-gray-600 mb-2">
+                            The "fair share" value. If all the data values were pooled together and divided completely equally, how much would each receive?
+                        </p>
+                        <p class="thai-translation italic text-gray-500">
+                            คือค่าเฉลี่ยแบบ "แบ่งให้เท่ากันทุกหน่วย" หากรวมข้อมูลทั้งหมดเข้าด้วยกันแล้วแบ่งออกไปชิ้นละเท่าๆ กัน แต่ละหน่วยจะได้รับส่วนแบ่งเท่าใด
+                        </p>
+                    </div>
+
+                    <!-- Formula Display (Refined with beautiful responsive CSS elements) -->
+                    <div class="my-4 p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+                        <span class="text-xs text-emerald-900 uppercase font-black tracking-wider block mb-2 text-center">Mathematical Formula / สูตรการคำนวณ</span>
+                        <div class="flex flex-wrap items-center justify-center gap-2 font-serif text-sm">
+                            <span class="font-bold text-emerald-950">Mean (<span class="overline">x</span>)</span>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle">
+                                <span class="border-b border-emerald-850 px-2 font-mono">&Sigma; x</span>
+                                <span class="font-mono">n</span>
+                            </div>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle text-center text-[11px] leading-tight">
+                                <span class="border-b border-emerald-850 px-2 font-semibold">Sum of all Values (ผลรวม)</span>
+                                <span class="font-semibold">Total count of items (จำนวนข้อมูล)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Simulated Calculation -->
+                    <div id="mean-steps-container" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Educational Takeaway -->
+                <div class="mt-6 p-3 bg-amber-50/50 rounded border border-amber-200 text-xs">
+                    <span class="font-bold text-amber-900 block mb-1">⚠️ Grade 7 Beware! / ข้อควรระวัง ม.1!</span>
+                    <p class="text-gray-700">
+                        The **Mean** is super sensitive to **Outliers** (extreme numbers)! Look at the Boba Milk Tea Price. The expensive 120 baht price pulls the average way up, which doesn't reflect the daily price.
+                    </p>
+                    <p class="thai-translation text-gray-600 mt-1 italic">
+                        **ค่าเฉลี่ย** ถูกรบกวนได้ง่ายโดย **ค่าที่ต่างจากพวกอย่างมาก (Outlier)** เช่น ชานมราคา 120 บาท ที่ฉุดให้ค่าเฉลี่ยสูงเกินจริงไปมาก ทั้งๆ ที่ร้านส่วนใหญ่ราคาเพียง 40-50 บาทเท่านั้น!
+                    </p>
+                </div>
+            </article>
+
+            <!-- COLUMN 2: THE MEDIAN (ค่ามัธยฐาน) -->
+            <article class="paper-card p-6 rounded-lg border-t-4 border-amber-500 flex flex-col justify-between">
+                <div>
+                    <!-- Section Title -->
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="p-2 bg-amber-100 rounded-lg text-amber-700 text-xl font-bold">
+                            <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900 leading-tight">2. Median</h2>
+                            <h3 class="text-sm font-semibold text-amber-800 thai-title italic">ค่ามัธยฐาน (ค่ากึ่งกลาง)</h3>
+                        </div>
+                    </div>
+
+                    <!-- Theory Block -->
+                    <div class="p-3 bg-stone-50 rounded border mb-4 text-xs">
+                        <p class="font-bold text-gray-800 mb-1">
+                            <i class="fa-solid fa-book-bookmark text-amber-700 mr-1"></i> Definition (นิยาม):
+                        </p>
+                        <p class="text-gray-600 mb-2">
+                            The exact middle number when your data is sorted in order. If the list is even, it's the average of the two middle numbers.
+                        </p>
+                        <p class="thai-translation italic text-gray-500">
+                            คือตัวเลขที่อยู่ "กึ่งกลาง" พอดีเมื่อนำชุดข้อมูลมาจัดเรียงลำดับจากน้อยไปมาก หากจำนวนข้อมูลเป็นเลขคู่ ให้หาค่าเฉลี่ยของเลขคู่กลางสองตัว
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Interphase Instructions -->
+                    <div class="p-3 bg-amber-50/70 border border-amber-300 rounded-lg mb-4 text-xs">
+                        <span class="font-bold text-amber-900 block mb-1">🎮 Step-Inward Interactive Simulator / กิจกรรมก้าวเข้าสู่ศูนย์กลาง</span>
+                        <p class="text-gray-700">
+                            Let's eliminate numbers from the outside-in to find the center! Click the button below to cross out the extreme left and right elements.
+                        </p>
+                        <p class="thai-translation text-gray-500 italic mt-0.5">
+                            มาลองตัดข้อมูลที่ขอบซ้ายสุดและขวาสุดออกทีละคู่ เพื่อหาตัวเลขที่อยู่ตรงกลางที่สุดกันเถอะ!
+                        </p>
+                        
+                        <div class="mt-3 flex justify-center gap-2">
+                            <button onclick="crossStepInward()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-bold transition-all shadow-sm">
+                                <i class="fa-solid fa-scissors mr-1"></i> Cut Ends / ตัดซ้าย-ขวา 1 คู่
+                            </button>
+                            <button onclick="resetMedianSimulator()" class="px-3 py-1.5 bg-stone-200 hover:bg-stone-300 text-gray-800 rounded text-xs font-bold transition-all">
+                                Reset / คืนค่าเดิม
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Simulated Calculation -->
+                    <div id="median-steps-container" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Educational Takeaway -->
+                <div class="mt-6 p-3 bg-emerald-50 rounded border border-emerald-200 text-xs">
+                    <span class="font-bold text-emerald-950 block mb-1">💡 Pro-Tip for Scientists! / เคล็ดลับทางวิทยาศาสตร์</span>
+                    <p class="text-gray-700">
+                        Because the **Median** ignores how huge or tiny extreme values are (it only cares about order), it is the most robust measure when there are big outliers.
+                    </p>
+                    <p class="thai-translation text-gray-600 mt-1 italic">
+                        เนื่องจาก **ค่ามัธยฐาน** ไม่สนใจความกว้างสุดโต่งของข้อมูล (สนใจเฉพาะลำดับที่) จึงถือเป็น "ค่ากลาง" ที่เสถียรที่สุดหากชุดข้อมูลของคุณมีค่าที่โดดผิดปกติอยู่มาก!
+                    </p>
+                </div>
+            </article>
+
+            <!-- COLUMN 3: THE MODE (ฐานนิยม) -->
+            <article class="paper-card p-6 rounded-lg border-t-4 border-indigo-600 flex flex-col justify-between">
+                <div>
+                    <!-- Section Title -->
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="p-2 bg-indigo-100 rounded-lg text-indigo-700 text-xl font-bold">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900 leading-tight">3. Mode</h2>
+                            <h3 class="text-sm font-semibold text-indigo-800 thai-title italic">ฐานนิยม (ตัวยอดฮิต)</h3>
+                        </div>
+                    </div>
+
+                    <!-- Theory Block -->
+                    <div class="p-3 bg-stone-50 rounded border mb-4 text-xs">
+                        <p class="font-bold text-gray-800 mb-1">
+                            <i class="fa-solid fa-book-bookmark text-indigo-700 mr-1"></i> Definition (นิยาม):
+                        </p>
+                        <p class="text-gray-600 mb-2">
+                            The value that pops up the most often in your database! It has the highest frequency.
+                        </p>
+                        <p class="thai-translation italic text-gray-500">
+                            คือตัวเลขที่ "ปรากฏซ้ำกันมากที่สุด" ในชุดข้อมูล หรือมีความถี่ในการเกิดขึ้นสูงสุดในชุดข้อมูลนั้น
+                        </p>
+                    </div>
+
+                    <!-- Frequency Bar Graph Representation -->
+                    <div class="border rounded-lg p-3 bg-stone-50 mb-4">
+                        <span class="text-xs uppercase font-bold text-stone-500 block mb-2 text-center">Live Mode Frequency Plot / แผนภูมิจำลองความถี่ข้อมูล</span>
+                        <div id="mode-frequency-bars" class="space-y-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Simulated Calculation -->
+                    <div id="mode-steps-container" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Educational Takeaway -->
+                <div class="mt-6 p-3 bg-amber-50/50 rounded border border-amber-200 text-xs">
+                    <span class="font-bold text-amber-900 block mb-1">🎨 Multi-Modes / กรณีฐานนิยมหลายตัว</span>
+                    <p class="text-gray-700">
+                        A dataset can have one mode, more than one mode (Bimodal/Multimodal), or NO mode at all (if all numbers occur exactly once)!
+                    </p>
+                    <p class="thai-translation text-gray-600 mt-1 italic">
+                        ชุดข้อมูลสามารถมีฐานนิยมได้หลายค่า (เช่น ทวิฐานนิยม / Bimodal) หรืออาจไม่มีฐานนิยมเลยก็เป็นได้ (หากไม่มีข้อมูลชิ้นใดปรากฏซ้ำกันเลย)!
+                    </p>
+                </div>
+            </article>
+        </main>
+
+        <!-- LESSON 5 PREFIX OVERVIEW METRIC HELPER (Added dynamically to solve LaTeX index issues natively) -->
+        <section class="paper-card p-6 md:p-8 rounded-lg academic-border mt-10">
+            <div class="flex justify-between items-start border-b pb-4 mb-4">
+                <div>
+                    <span class="bg-indigo-100 text-indigo-900 px-3 py-1 text-xs font-semibold uppercase rounded-full">Unit Standards Check / ทบทวนระบบหน่วยวัดและคูณทศนิยม</span>
+                    <h2 class="text-2xl font-bold mt-2 text-gray-900">SI Prefix Reference Table</h2>
+                    <p class="text-xs text-gray-500 thai-translation">การคูณด้วยเลขชี้กำลังและหน่วยวัดมาตรฐานระดับชั้น ม.1</p>
+                </div>
+                <i class="fa-solid fa-calculator text-indigo-850 text-2xl"></i>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-center text-sm">
+                <div class="p-3 border rounded bg-stone-50">
+                    <span class="font-black text-emerald-900 text-base block">Kilo- (กิโล)</span>
+                    <span class="font-mono text-sm block mt-1">1,000</span>
+                    <span class="text-xs text-gray-500 font-mono">10<sup>3</sup></span>
+                </div>
+                <div class="p-3 border rounded bg-stone-50">
+                    <span class="font-black text-emerald-900 text-base block">Deka- (เดคา)</span>
+                    <span class="font-mono text-sm block mt-1">10</span>
+                    <span class="text-xs text-gray-500 font-mono">10<sup>1</sup></span>
+                </div>
+                <div class="p-3 border rounded bg-stone-50">
+                    <span class="font-black text-emerald-900 text-base block">Base Unit (หน่วยหลัก)</span>
+                    <span class="font-mono text-sm block mt-1">1</span>
+                    <span class="text-xs text-gray-500 font-mono">10<sup>0</sup></span>
+                </div>
+                <div class="p-3 border rounded bg-stone-50">
+                    <span class="font-black text-emerald-900 text-base block">Centi- (เซนติ)</span>
+                    <span class="font-mono text-sm block mt-1">0.01</span>
+                    <span class="text-xs text-gray-500 font-mono">10<sup>-2</sup></span>
+                </div>
+                <div class="p-3 border rounded bg-stone-50">
+                    <span class="font-black text-emerald-900 text-base block">Milli- (มิลลิ)</span>
+                    <span class="font-mono text-sm block mt-1">0.001</span>
+                    <span class="text-xs text-gray-500 font-mono">10<sup>-3</sup></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BILINGUAL PRACTICE QUIZ ENGINE -->
+        <section class="paper-card p-6 md:p-8 rounded-lg academic-border mt-10">
+            <div class="flex justify-between items-center border-b pb-4 mb-6">
+                <div>
+                    <span class="bg-amber-100 text-amber-900 px-3 py-1 text-xs font-semibold uppercase rounded-full">Test Your Might! / ลุยทำภารกิจท้าประลอง</span>
+                    <h2 class="text-2xl font-bold mt-2 text-gray-900">Bilingual Central Tendency Challenge</h2>
+                    <p class="text-sm text-gray-600 mt-1 italic">Directions: Compute the Mean, Median, and Mode of the randomized dataset below, enter your answers, and check them!</p>
+                    <p class="text-xs text-gray-500 thai-translation">คำชี้แจง: ให้หาค่าเฉลี่ย ค่ามัธยฐาน และฐานนิยม ของข้อมูลสุ่มด้านล่าง จากนั้นพิมพ์คำตอบในช่องว่างแล้วกดตรวจสอบผลลัพธ์</p>
+                </div>
+                <button onclick="generateRandomQuiz()" class="px-4 py-2 bg-stone-800 text-white hover:bg-stone-900 rounded font-bold text-sm transition-all">
+                    <i class="fa-solid fa-rotate mr-1"></i> New Numbers / สุ่มข้อมูลใหม่
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                
+                <!-- Dataset Quiz Display -->
+                <div class="p-6 border rounded-lg bg-emerald-50/50 text-center flex flex-col justify-center items-center">
+                    <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest block mb-2">Challenge Dataset / ชุดข้อมูลประจำภารกิจ</span>
+                    <div id="quiz-numbers-display" class="flex flex-wrap gap-2 justify-center mb-4">
+                        <!-- Numbers go here -->
+                    </div>
+                    <span class="text-xs text-gray-400 font-bold block">(Remember to sort them yourself first for the Median!)</span>
+                    <span class="text-xs text-stone-500 thai-translation mt-0.5">(อย่าลืมจัดเรียงตัวเลขจากน้อยไปมากเพื่อหาค่ามัธยฐานก่อนนะ!)</span>
+                </div>
+
+                <!-- Input Answers Slots -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Mean Quiz Input -->
+                        <div class="p-3 border rounded bg-white flex flex-col justify-between">
+                            <div>
+                                <span class="font-bold text-gray-800 block">1. Calculate Mean (ค่าเฉลี่ย):</span>
+                                <span class="text-xs text-gray-400 thai-translation block mb-2">Round to 1 decimal place</span>
+                            </div>
+                            <div class="relative">
+                                <input type="number" step="0.1" id="quiz-ans-mean" placeholder="e.g. 5.4" class="p-2 border rounded w-full font-mono font-bold text-center">
+                                <span id="quiz-feedback-mean" class="hidden text-xs mt-1 block font-bold"></span>
+                            </div>
+                        </div>
+
+                        <!-- Median Quiz Input -->
+                        <div class="p-3 border rounded bg-white flex flex-col justify-between">
+                            <div>
+                                <span class="font-bold text-gray-800 block">2. Calculate Median (ค่ามัธยฐาน):</span>
+                                <span class="text-xs text-gray-400 thai-translation block mb-2">Check if odd/even count</span>
+                            </div>
+                            <div class="relative">
+                                <input type="number" step="0.1" id="quiz-ans-median" placeholder="e.g. 5" class="p-2 border rounded w-full font-mono font-bold text-center">
+                                <span id="quiz-feedback-median" class="hidden text-xs mt-1 block font-bold"></span>
+                            </div>
+                        </div>
+
+                        <!-- Mode Quiz Input -->
+                        <div class="p-3 border rounded bg-white flex flex-col justify-between">
+                            <div>
+                                <span class="font-bold text-gray-800 block">3. Calculate Mode (ฐานนิยม):</span>
+                                <span class="text-xs text-gray-400 thai-translation block mb-2">Write 'none' if no mode</span>
+                            </div>
+                            <div class="relative">
+                                <input type="text" id="quiz-ans-mode" placeholder="e.g. 3 or none" class="p-2 border rounded w-full font-mono font-bold text-center">
+                                <span id="quiz-feedback-mode" class="hidden text-xs mt-1 block font-bold"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Check Buttons -->
+                    <div class="flex justify-end gap-3 pt-4 border-t">
+                        <button onclick="checkQuizAnswers()" class="px-6 py-2.5 bg-emerald-900 text-white rounded font-bold hover:bg-emerald-950 transition-all text-sm shadow">
+                            <i class="fa-solid fa-square-check mr-1"></i> Check My Answers / ตรวจคำตอบของฉัน
+                        </button>
+                        <button onclick="revealQuizCheatSheet()" class="px-6 py-2.5 bg-stone-200 text-stone-700 rounded font-semibold hover:bg-stone-300 transition-all text-sm">
+                            <i class="fa-solid fa-eye-slash mr-1"></i> Reveal Solutions / เฉลยขั้นตอน
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Detailed Quiz Solution Breakdowns (initially hidden) -->
+            <div id="quiz-solutions-breakdown" class="hidden mt-6 p-4 bg-stone-50 border rounded-lg space-y-4">
+                <h4 class="font-bold text-emerald-900 border-b pb-2">Detailed Step-by-Step Solution / เฉลยขั้นตอนการคำนวณอย่างละเอียด:</h4>
+                <div id="quiz-solutions-content" class="text-sm space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Clean Academic Footnote -->
+        <footer class="mt-12 pt-6 border-t border-stone-300 text-center text-xs text-stone-500">
+            <p>© NEOSCIENCE Academic Publishing Companion Suite • ม.1 โปรแกรมสองภาษา</p>
+            <p class="mt-1">Designed for active experimental data comprehension, promoting critical evaluation of arithmetic measures.</p>
+        </footer>
+    </div>
+
+    <!-- Active interactive state logic -->
+    <script>
+        // Set of predefined scenarios
+        const scenarios = {
+            boba: {
+                data: [40, 45, 45, 50, 50, 60, 120],
+                nameEN: "Bangkok Boba Tea Prices",
+                nameTH: "ราคาชานมไข่มุกในกรุงเทพฯ"
+            },
+            temps: {
+                data: [32, 34, 31, 35, 34, 36, 32, 34],
+                nameEN: "Daily Noon Temperatures (°C)",
+                nameTH: "อุณหภูมิเที่ยงวันเฉลี่ยสะสมในแต่ละวัน"
+            },
+            scores: {
+                data: [5, 8, 9, 8, 7, 10, 8, 6, 9],
+                nameEN: "Pop Quiz Scores",
+                nameTH: "คะแนนสอบวิทยาศาสตร์เต็ม 10 คะแนน"
+            }
+        };
+
+        // Internal dynamic state variables
+        let currentDataset = [...scenarios.boba.data];
+        let sortingIndexState = []; // Track indexes for visualization sorting
+        let medianCrossedIndices = []; // Track indices crossed out in median simulation
+
+        // Quiz State variables
+        let activeQuizData = [];
+        let activeQuizAnswers = { mean: 0, median: 0, mode: "none" };
+
+        // Toast feedback trigger helper
+        function showToast(en, th) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-en').innerText = en;
+            document.getElementById('toast-th').innerText = th;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+        }
+
+        // Initialize App on window load
+        window.onload = function() {
+            renderSimulation();
+            generateRandomQuiz();
+        };
+
+        // Handle scenario loads
+        function loadScenario(key) {
+            currentDataset = [...scenarios[key].data];
+            resetMedianSimulator();
+            renderSimulation();
+            showToast(`Loaded ${scenarios[key].nameEN} dataset!`, `โหลดโจทย์ "${scenarios[key].nameTH}" เรียบร้อยแล้ว!`);
+        }
+
+        // Handle Custom Numerical Input
+        function handleCustomSubmit() {
+            const rawVal = document.getElementById('custom-data-input').value;
+            const parsedArray = rawVal.split(',')
+                .map(n => parseFloat(n.trim()))
+                .filter(n => !isNaN(n));
+
+            if (parsedArray.length < 3) {
+                showToast("Oops! Please enter at least 3 numbers for a meaningful statistics simulation.", 
+                          "ขออภัยด้วยครับ! กรุณากรอกข้อมูลอย่างน้อย 3 ตัวเลขขึ้นไปเพื่อการวิเคราะห์ทางสถิติที่ดี");
+                return;
+            }
+            if (parsedArray.length > 15) {
+                showToast("Warning: Processing more than 15 values might clutter step-by-step visuals.", 
+                          "คำเตือน: การจำลองข้อมูลเกิน 15 ตัวเลขอาจทำให้หน้าจอดูลายตาเกินไปนิดนึงนะ!");
+            }
+
+            currentDataset = parsedArray;
+            resetMedianSimulator();
+            renderSimulation();
+            showToast("Successfully simulated custom dataset!", "นำเข้าข้อมูลของคุณเพื่อจำลองผลทางสถิติสำเร็จแล้ว!");
+        }
+
+        // Reset visual variables
+        function resetDatasetState() {
+            resetMedianSimulator();
+            renderSimulation();
+            showToast("Reset simulation variables successfully.", "เริ่มการทดสอบขั้นตอนสัญวิทยาข้อมูลใหม่อีกครั้ง!");
+        }
+
+        // Action Sort helper
+        function sortDatasetVisual() {
+            currentDataset.sort((a, b) => a - b);
+            resetMedianSimulator();
+            renderSimulation();
+            showToast("Dataset successfully sorted from lowest to highest!", "จัดเรียงตัวเลขจากน้อยไปมากสำเร็จแล้ว!");
+        }
+
+        // Reset the dynamic "step-inward" median cross-out lists
+        function resetMedianSimulator() {
+            medianCrossedIndices = [];
+            const cards = document.querySelectorAll('.data-card');
+            cards.forEach(card => card.classList.remove('crossed-out'));
+            renderMedianSteps();
+        }
+
+        // Interactive "step-inward" median mechanics
+        function crossStepInward() {
+            const sorted = [...currentDataset].sort((a, b) => a - b);
+            const n = sorted.length;
+            
+            // Calculate how many values we have already crossed off
+            let currentCrossedCount = medianCrossedIndices.length;
+            let pairsMax = Math.floor((n - 1) / 2);
+
+            if (currentCrossedCount >= pairsMax * 2) {
+                showToast("Stop! We have reached the center element(s)!", "หยุดตรงนี้ก่อน! คุณเดินทางมาถึงตัวเลขจุดกึ่งกลางแล้วครับ!");
+                return;
+            }
+
+            // Locate next index pairing from outermost sides
+            const leftTargetIndex = Math.floor(currentCrossedCount / 2);
+            const rightTargetIndex = n - 1 - leftTargetIndex;
+
+            medianCrossedIndices.push(leftTargetIndex);
+            medianCrossedIndices.push(rightTargetIndex);
+
+            // Trigger visual cross-off on rendered sorted state cards
+            renderMedianSteps();
+            showToast("Crossed out 1 outermost pair!", "ขีดฆ่าข้อมูลส่วนเกินขอบซ้ายและขวาทิ้งไป 1 คู่!");
+        }
+
+        // Central visual render coordinator
+        function renderSimulation() {
+            renderRawCards();
+            renderMeanSteps();
+            renderMedianSteps();
+            renderModeSteps();
+        }
+
+        // Render Unsorted Raw Data Cards
+        function renderRawCards() {
+            const container = document.getElementById('dataset-cards-container');
+            container.innerHTML = '';
+            
+            currentDataset.forEach((val, idx) => {
+                const card = document.createElement('div');
+                card.className = "data-card px-4 py-3 bg-white border border-gray-300 rounded shadow-sm text-center font-mono font-bold text-lg min-w-[55px] relative transition-all duration-300 transform hover:-translate-y-1 hover:border-emerald-700";
+                card.innerHTML = `
+                    <span class="text-emerald-900">${val}</span>
+                    <span class="absolute -top-2 -right-1.5 bg-stone-200 text-stone-700 text-[9px] rounded-full px-1.5 font-sans">#${idx+1}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Compute and Display Mean Steps (Updated to exclude LaTeX markup)
+        function renderMeanSteps() {
+            const container = document.getElementById('mean-steps-container');
+            container.innerHTML = '';
+
+            const n = currentDataset.length;
+            const sum = currentDataset.reduce((acc, curr) => acc + curr, 0);
+            const meanVal = (sum / n).toFixed(2);
+
+            // Step 1 Layout
+            let step1Html = `
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-gray-700 block uppercase">Step A: Add 'em up! / ขั้นตอน ก: หาผลรวมข้อมูล</span>
+                    <p class="text-xs text-gray-500 italic">Sum of all values in your observations:</p>
+                    <p class="thai-translation text-xs text-gray-400 italic">บวกตัวเลขทุกตัวเข้าด้วยกัน:</p>
+                    <div class="p-2 border bg-stone-50 font-mono text-sm rounded select-all break-words">
+                        ${currentDataset.join(' + ')} = <span class="font-bold text-emerald-950 underline">${sum}</span>
+                    </div>
+                </div>
+            `;
+
+            // Step 2 Layout
+            let step2Html = `
+                <div class="space-y-1 mt-4">
+                    <span class="text-xs font-bold text-gray-700 block uppercase">Step B: Count elements / ขั้นตอน ข: นับจำนวนข้อมูล</span>
+                    <p class="text-xs text-gray-500 italic">Total number of observations (n):</p>
+                    <p class="thai-translation text-xs text-gray-400 italic">นับดูสิว่าชุดข้อมูลนี้มีทั้งหมดกี่จำนวน:</p>
+                    <div class="p-2 border bg-stone-50 font-mono text-sm rounded">
+                        Total Count (<span class="font-bold text-emerald-850 font-sans">n</span>) = <span class="font-bold">${n}</span> items
+                    </div>
+                </div>
+            `;
+
+            // Step 3 Layout (Refined with gorgeous pure HTML-CSS Fraction visual)
+            let step3Html = `
+                <div class="space-y-1 mt-4">
+                    <span class="text-xs font-bold text-gray-700 block uppercase">Step C: Divide / ขั้นตอน ค: หารเพื่อแบ่งเท่ากัน</span>
+                    <div class="p-3 highlight-emerald border rounded-md">
+                        <div class="flex items-center justify-center gap-2 font-serif text-base mb-3 border-b pb-2">
+                            <span>Mean (<span class="overline">x</span>)</span>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle text-xs">
+                                <span class="border-b border-emerald-900 px-2 font-mono">Sum</span>
+                                <span class="font-mono">n</span>
+                            </div>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle text-xs">
+                                <span class="border-b border-emerald-900 px-2 font-mono">${sum}</span>
+                                <span class="font-mono">${n}</span>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-xs text-gray-400 block">Calculation Result / ผลคำนวณ</span>
+                            <span class="font-mono text-2xl font-black text-emerald-900">${parseFloat(meanVal)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = step1Html + step2Html + step3Html;
+        }
+
+        // Compute and Display Median Steps (Updated to exclude LaTeX markup)
+        function renderMedianSteps() {
+            const container = document.getElementById('median-steps-container');
+            container.innerHTML = '';
+
+            const sorted = [...currentDataset].sort((a, b) => a - b);
+            const n = sorted.length;
+
+            // Generate the dynamic sorted card list representing interactive state
+            let sortedCardsHtml = '';
+            sorted.forEach((val, idx) => {
+                const isCrossed = medianCrossedIndices.includes(idx);
+                const crossedClass = isCrossed ? 'crossed-out' : '';
+                sortedCardsHtml += `
+                    <div class="data-card-sorted px-3 py-2 border rounded font-mono font-bold bg-white text-center shadow-sm relative transition-all duration-300 ${crossedClass} min-w-[45px]">
+                        <span>${val}</span>
+                        <span class="absolute -top-1.5 -right-1 text-[8px] bg-amber-100 text-amber-800 px-1 rounded-full">${idx+1}</span>
+                    </div>
+                `;
+            });
+
+            // Calculate current center
+            let step3ResultHtml = '';
+            const isEven = (n % 2 === 0);
+            
+            if (isEven) {
+                const mid1Idx = (n / 2) - 1;
+                const mid2Idx = n / 2;
+                const val1 = sorted[mid1Idx];
+                const val2 = sorted[mid2Idx];
+                const medianVal = ((val1 + val2) / 2).toFixed(1);
+
+                step3ResultHtml = `
+                    <div class="p-3 highlight-amber border rounded-md text-xs mt-4">
+                        <span class="font-bold text-amber-900 block mb-1">Even Count Action / กรณีจำนวนข้อมูลเป็นเลขคู่ (${n} ตัว):</span>
+                        <p class="text-gray-700 mb-2">We have TWO middle numbers at positions #${mid1Idx+1} and #${mid2Idx+1} (values: **${val1}** and **${val2}**). Average them!</p>
+                        <p class="thai-translation text-gray-500 italic mb-2">ข้อมูลมีจำนวนเป็นเลขคู่ จึงมีจุดกึ่งกลางสองตัวคือตัวเลขที่ #${mid1Idx+1} และ #${mid2Idx+1} (มีค่า **${val1}** และ **${val2}** ให้จับมาบวกกันแล้วหารสองเพื่อหาค่ากลาง)</p>
+                        
+                        <!-- Fixed Fraction UI -->
+                        <div class="bg-white p-3 rounded border flex items-center justify-center gap-2 font-serif text-sm">
+                            <span>Median</span>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle">
+                                <span class="border-b border-amber-900 px-2 font-mono">${val1} + ${val2}</span>
+                                <span class="font-mono">2</span>
+                            </div>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle">
+                                <span class="border-b border-amber-900 px-2 font-mono">${val1 + val2}</span>
+                                <span class="font-mono">2</span>
+                            </div>
+                            <span>=</span>
+                            <span class="font-bold text-base text-amber-900 font-mono">${parseFloat(medianVal)}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const midIdx = Math.floor(n / 2);
+                const medianVal = sorted[midIdx];
+
+                step3ResultHtml = `
+                    <div class="p-3 highlight-amber border rounded-md text-xs mt-4">
+                        <span class="font-bold text-amber-900 block mb-1">Odd Count Action / กรณีจำนวนข้อมูลเป็นเลขคี่ (${n} ตัว):</span>
+                        <p class="text-gray-700 mb-1">We have ONE exact middle number at position #${midIdx+1}!</p>
+                        <p class="thai-translation text-gray-500 italic mb-2">ข้อมูลมีจำนวนเป็นเลขคี่ จึงมีจุดกึ่งกลางที่สมบูรณ์แบบเพียงหนึ่งเดียว คือตำแหน่งที่ #${midIdx+1}</p>
+                        <div class="bg-white p-3 rounded border text-center font-serif text-sm">
+                            <span>Median = Middle Value (ตำแหน่งกลางสุด) = </span>
+                            <span class="font-bold text-base text-amber-900 font-mono">${medianVal}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-gray-700 block uppercase">Step A: Sort values / ขั้นตอน ก: เรียงข้อมูลจากน้อยไปหามาก</span>
+                    <div class="flex flex-wrap gap-1.5 p-3 bg-stone-100 rounded-lg justify-center">
+                        ${sortedCardsHtml}
+                    </div>
+                </div>
+                ${step3ResultHtml}
+            `;
+        }
+
+        // Compute and Display Mode Steps and Graph
+        function renderModeSteps() {
+            const frequencyMap = {};
+            currentDataset.forEach(val => {
+                frequencyMap[val] = (frequencyMap[val] || 0) + 1;
+            });
+
+            // Convert map to sorting arrays to find peak frequencies
+            const freqPairs = Object.entries(frequencyMap).map(([val, count]) => {
+                return { val: parseFloat(val), count };
+            }).sort((a, b) => b.count - a.count);
+
+            const maxFreq = freqPairs[0] ? freqPairs[0].count : 0;
+
+            // Determine dynamic Mode
+            let modesList = [];
+            let modeResultText = '';
+            let modeThaiText = '';
+
+            if (maxFreq <= 1) {
+                modeResultText = "No Mode (All values occur only once)";
+                modeThaiText = "ไม่มีฐานนิยม เนื่องจากตัวเลขทั้งหมดปรากฏขึ้นเพียงตัวละหนึ่งครั้งเท่านั้น";
+            } else {
+                modesList = freqPairs.filter(p => p.count === maxFreq).map(p => p.val);
+                if (modesList.length === currentDataset.length) {
+                     modeResultText = "No Mode (Equal occurrences)";
+                     modeThaiText = "ไม่มีฐานนิยม";
+                } else {
+                     modeResultText = `Mode = ${modesList.join(', ')} (Appears ${maxFreq} times)`;
+                     modeThaiText = `ฐานนิยมคือ ${modesList.join(', ')} (ปรากฏซ้ำกัน ${maxFreq} ครั้ง)`;
+                }
+            }
+
+            // Render live mini bar graph
+            const graphContainer = document.getElementById('mode-frequency-bars');
+            graphContainer.innerHTML = '';
+            
+            // Re-order by numerical values for graph aesthetics
+            const sortedByValPairs = [...freqPairs].sort((a, b) => a.val - b.val);
+            sortedByValPairs.forEach(pair => {
+                const isWinner = (pair.count === maxFreq && maxFreq > 1);
+                const barColor = isWinner ? 'bg-indigo-600' : 'bg-stone-300';
+                const labelBold = isWinner ? 'font-bold text-indigo-900' : 'text-gray-600';
+                const percentage = (pair.count / maxFreq) * 100;
+
+                const row = document.createElement('div');
+                row.className = "flex items-center text-xs";
+                row.innerHTML = `
+                    <span class="w-12 font-mono font-bold text-right pr-2">${pair.val}</span>
+                    <div class="flex-1 bg-stone-200 h-4 rounded overflow-hidden relative">
+                        <div class="${barColor} h-full rounded transition-all duration-500" style="width: ${percentage}%"></div>
+                    </div>
+                    <span class="w-20 pl-2 text-left ${labelBold}">${pair.count} times (ครั้ง)</span>
+                `;
+                graphContainer.appendChild(row);
+            });
+
+            // Render explanatory steps below the graph
+            const container = document.getElementById('mode-steps-container');
+            container.innerHTML = `
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-gray-700 block uppercase">Step A: Count frequencies / ขั้นตอน ก: ค้นหาตัวซ้ำยอดนิยม</span>
+                    <div class="p-3 highlight-indigo border rounded-md text-xs">
+                        <p class="font-bold text-indigo-900">Popularity Winner / ผลสำรวจความถี่ตัวเลข:</p>
+                        <p class="text-gray-700 font-bold font-mono mt-1">${modeResultText}</p>
+                        <p class="thai-translation text-indigo-800 italic mt-0.5">${modeThaiText}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // BILINGUAL QUIZ ENGINE BACKEND & CONTROLLERS
+        // ============================================
+        function generateRandomQuiz() {
+            // Generate a random array of 5 to 7 integer numbers between 2 and 10
+            const n = Math.floor(Math.random() * 3) + 5; // size 5, 6 or 7
+            const numbers = [];
+            for(let i=0; i<n; i++) {
+                numbers.push(Math.floor(Math.random() * 9) + 2); // random numbers 2 to 10
+            }
+
+            activeQuizData = numbers;
+            
+            // Compute real master answers
+            const sum = numbers.reduce((acc, curr) => acc + curr, 0);
+            const calculatedMean = parseFloat((sum / n).toFixed(1));
+
+            const sorted = [...numbers].sort((a, b) => a - b);
+            let calculatedMedian = 0;
+            if (n % 2 === 0) {
+                calculatedMedian = parseFloat(((sorted[(n/2) - 1] + sorted[n/2]) / 2).toFixed(1));
+            } else {
+                calculatedMedian = sorted[Math.floor(n/2)];
+            }
+
+            const frequencyMap = {};
+            numbers.forEach(v => frequencyMap[v] = (frequencyMap[v] || 0) + 1);
+            const freqPairs = Object.entries(frequencyMap).map(([val, count]) => {
+                return { val: parseInt(val), count };
+            }).sort((a, b) => b.count - a.count);
+
+            const maxFreq = freqPairs[0] ? freqPairs[0].count : 0;
+            let calculatedMode = "none";
+            if(maxFreq > 1) {
+                const modes = freqPairs.filter(p => p.count === maxFreq).map(p => p.val);
+                if(modes.length !== numbers.length) {
+                    calculatedMode = modes.sort((a,b)=>a-b).join(', ');
+                }
+            }
+
+            activeQuizAnswers = {
+                mean: calculatedMean,
+                median: calculatedMedian,
+                mode: calculatedMode,
+                sorted: sorted,
+                sum: sum,
+                count: n
+            };
+
+            // Reset UI states
+            document.getElementById('quiz-ans-mean').value = '';
+            document.getElementById('quiz-ans-median').value = '';
+            document.getElementById('quiz-ans-mode').value = '';
+
+            document.getElementById('quiz-feedback-mean').className = "hidden text-xs mt-1 block font-bold";
+            document.getElementById('quiz-feedback-median').className = "hidden text-xs mt-1 block font-bold";
+            document.getElementById('quiz-feedback-mode').className = "hidden text-xs mt-1 block font-bold";
+            document.getElementById('quiz-solutions-breakdown').classList.add('hidden');
+
+            // Render numbers on UI
+            const displayContainer = document.getElementById('quiz-numbers-display');
+            displayContainer.innerHTML = '';
+            numbers.forEach(v => {
+                const badge = document.createElement('span');
+                badge.className = "px-3 py-2 bg-white text-emerald-950 rounded border border-emerald-300 font-mono font-black text-xl shadow-sm";
+                badge.innerText = v;
+                displayContainer.appendChild(badge);
+            });
+
+            showToast("Generated new random quiz dataset!", "สร้างโจทย์ข้อมูลแบบสุ่มเรียบร้อยแล้ว!");
+        }
+
+        // Validate student solutions inputs
+        function checkQuizAnswers() {
+            const stuMean = parseFloat(document.getElementById('quiz-ans-mean').value);
+            const stuMedian = parseFloat(document.getElementById('quiz-ans-median').value);
+            const stuModeRaw = document.getElementById('quiz-ans-mode').value.trim().toLowerCase();
+
+            // Check Mean
+            const meanFeedback = document.getElementById('quiz-feedback-mean');
+            meanFeedback.classList.remove('hidden');
+            if (stuMean === activeQuizAnswers.mean) {
+                meanFeedback.innerText = "✓ Correct! / ถูกต้อง!";
+                meanFeedback.className = "text-emerald-700 text-xs mt-1 block font-bold";
+            } else {
+                meanFeedback.innerText = `✗ Try again (Incorrect).`;
+                meanFeedback.className = "text-red-700 text-xs mt-1 block font-bold";
+            }
+
+            // Check Median
+            const medianFeedback = document.getElementById('quiz-feedback-median');
+            medianFeedback.classList.remove('hidden');
+            if (stuMedian === activeQuizAnswers.median) {
+                medianFeedback.innerText = "✓ Correct! / ถูกต้อง!";
+                medianFeedback.className = "text-emerald-700 text-xs mt-1 block font-bold";
+            } else {
+                medianFeedback.innerText = `✗ Try again (Incorrect).`;
+                medianFeedback.className = "text-red-700 text-xs mt-1 block font-bold";
+            }
+
+            // Check Mode
+            const modeFeedback = document.getElementById('quiz-feedback-mode');
+            modeFeedback.classList.remove('hidden');
+            
+            // Normalize inputs
+            const normalizedStudentMode = stuModeRaw.replace(/\s+/g, '');
+            const normalizedCorrectMode = activeQuizAnswers.mode.toString().replace(/\s+/g, '');
+
+            if (normalizedStudentMode === normalizedCorrectMode) {
+                modeFeedback.innerText = "✓ Correct! / ถูกต้อง!";
+                modeFeedback.className = "text-emerald-700 text-xs mt-1 block font-bold";
+            } else {
+                modeFeedback.innerText = `✗ Try again (Incorrect).`;
+                modeFeedback.className = "text-red-700 text-xs mt-1 block font-bold";
+            }
+
+            if (stuMean === activeQuizAnswers.mean && stuMedian === activeQuizAnswers.median && normalizedStudentMode === normalizedCorrectMode) {
+                showToast("Perfect! All answers are absolutely correct!", "ยอดเยี่ยมมากครับ! คุณตอบคำถามทางสถิติถูกต้องครบทุกข้อเลย!");
+            } else {
+                showToast("Keep going! Review incorrect answers and click 'Reveal Solutions' if stuck.", "ลองทบทวนข้อที่ผิดอีกรอบนึงนะ หรือกดปุ่มเฉลยขั้นตอนการทำเพื่อตรวจสอบเฉลยได้ทันที!");
+            }
+        }
+
+        // Reveal detailed cheat sheets for students' quick reviews (Updated to resolve all LaTeX indices)
+        function revealQuizCheatSheet() {
+            const container = document.getElementById('quiz-solutions-breakdown');
+            container.classList.remove('hidden');
+            
+            const solutionContent = document.getElementById('quiz-solutions-content');
+            
+            let modeExplanation = activeQuizAnswers.mode === "none" ? 
+                "No number appeared more than once, meaning there is no mode." : 
+                `The number(s) **${activeQuizAnswers.mode}** appeared most frequently, so it is the mode.`;
+
+            let modeThaiExplanation = activeQuizAnswers.mode === "none" ?
+                "ไม่มีตัวเลขใดที่ปรากฏซ้ำกันเลย จึงไม่มีค่าฐานนิยม" :
+                `ตัวเลข **${activeQuizAnswers.mode}** ปรากฏขึ้นซ้ำกันบ่อยครั้งที่สุด จึงได้รับการคัดเลือกเป็นฐานนิยม`;
+
+            // Clear, beautiful fraction implementation in JavaScript markup
+            solutionContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="border-l-4 border-emerald-800 pl-3">
+                        <h5 class="font-bold text-emerald-950">1. Mean Solution / ขั้นตอนการหาค่าเฉลี่ย:</h5>
+                        <p class="text-xs text-gray-700 mt-1">Sum of elements = ${activeQuizAnswers.sum}. Total count (n) = ${activeQuizAnswers.count}.</p>
+                        
+                        <div class="flex items-center gap-2 font-serif text-sm mt-2 bg-white p-2 border rounded inline-flex">
+                            <span>Mean (<span class="overline">x</span>)</span>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle text-[11px] leading-tight">
+                                <span class="border-b border-emerald-900 px-2 font-mono">${activeQuizAnswers.sum}</span>
+                                <span class="font-mono">${activeQuizAnswers.count}</span>
+                            </div>
+                            <span>=</span>
+                            <span class="font-bold text-base text-emerald-800 font-mono">${activeQuizAnswers.mean}</span>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-amber-600 pl-3">
+                        <h5 class="font-bold text-amber-900">2. Median Solution / ขั้นตอนการหาค่ามัธยฐาน:</h5>
+                        <p class="text-xs text-gray-700 mt-1">First, sort ascending order: <strong>${activeQuizAnswers.sorted.join(', ')}</strong></p>
+                        <p class="text-xs text-gray-600 italic">Since dataset size is ${activeQuizAnswers.count} (an ${activeQuizAnswers.count % 2 === 0 ? 'even' : 'odd'} number):</p>
+                        <p class="thai-translation text-xs text-gray-500 italic">เรียงข้อมูลจากน้อยไปหามาก: ${activeQuizAnswers.sorted.join(', ')} (มีข้อมูลทั้งหมด ${activeQuizAnswers.count} ตัว)</p>
+                        
+                        ${activeQuizAnswers.count % 2 === 0 ? `
+                        <div class="flex items-center gap-2 font-serif text-sm mt-2 bg-white p-2 border rounded inline-flex">
+                            <span>Median</span>
+                            <span>=</span>
+                            <div class="inline-flex flex-col items-center align-middle text-[11px] leading-tight">
+                                <span class="border-b border-amber-900 px-2 font-mono">${activeQuizAnswers.sorted[activeQuizAnswers.count/2 - 1]} + ${activeQuizAnswers.sorted[activeQuizAnswers.count/2]}</span>
+                                <span class="font-mono">2</span>
+                            </div>
+                            <span>=</span>
+                            <span class="font-bold text-base text-amber-800 font-mono">${activeQuizAnswers.median}</span>
+                        </div>
+                        ` : `
+                        <div class="font-serif text-sm mt-2 bg-white p-2 border rounded inline-block">
+                            <span>Median = Middle item at index #${Math.floor(activeQuizAnswers.count/2) + 1} = </span>
+                            <span class="font-bold text-base text-amber-800 font-mono">${activeQuizAnswers.median}</span>
+                        </div>
+                        `}
+                    </div>
+
+                    <div class="border-l-4 border-indigo-600 pl-3">
+                        <h5 class="font-bold text-indigo-950">3. Mode Solution / ขั้นตอนการหาค่าฐานนิยม:</h5>
+                        <p class="text-xs text-gray-700 mt-1">${modeExplanation}</p>
+                        <p class="thai-translation text-xs text-gray-500 italic">${modeThaiExplanation}</p>
+                        <p class="font-mono text-sm mt-1 bg-white p-2 border rounded inline-block font-bold text-indigo-900">
+                            Mode = ${activeQuizAnswers.mode}
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            // Auto focus viewport to solution area smoothly
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
